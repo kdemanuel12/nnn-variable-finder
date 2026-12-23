@@ -51,7 +51,7 @@ SCORE_TYPE_OPTIONS = [
 
 
 @st.cache_data(show_spinner=False)
-def load_catalog(path):
+def load_catalog(path, catalog_fingerprint):
     """Load the master catalog and use its SCORE_TYPE column as the source of truth."""
     frame = pd.read_excel(path, sheet_name="MASTER_CATALOG", dtype=str).fillna("")
 
@@ -137,7 +137,8 @@ if not DATA_FILE.exists():
     )
     st.stop()
 
-df = load_catalog(str(DATA_FILE))
+catalog_fingerprint = hashlib.sha256(DATA_FILE.read_bytes()).hexdigest()
+df = load_catalog(str(DATA_FILE), catalog_fingerprint)
 
 with st.sidebar:
     st.header("Filters")
